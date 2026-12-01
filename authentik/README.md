@@ -45,5 +45,5 @@ Identity provider and SSO: the server, the worker (background tasks), and Postgr
   docker exec authentik-postgresql pg_dump -U authentik authentik > authentik-$(date +%F).sql
   ```
   Also back up `data/authentik` (uploaded media), `data/templates`, `data/certs` and `.env`. Without the same `AUTHENTIK_SECRET_KEY`, a restored database is only partly usable.
-- **Upgrades:** bump `AUTHENTIK_TAG` in `.env`, then `docker compose pull && docker compose up -d`. Read the release notes first, and upgrade through each release in turn instead of skipping versions. Take a database dump first.
+- **Upgrades:** take a database dump, bump `AUTHENTIK_TAG` in `.env`, then `docker compose pull && docker compose up -d --remove-orphans`. Read the release notes first. Patch releases within a minor version (e.g. 2026.8.3 → 2026.8.7) can be applied directly, but upgrade through each minor version in turn (2026.5 → 2026.8) instead of skipping. Any outposts you run (LDAP, proxy) must be on the same tag as the server. `--remove-orphans` removes containers that are no longer in the compose files.
 - **Postgres major upgrades** (e.g. 16 → 17) need a dump and restore. Changing the image tag on the existing data directory doesn't work.
